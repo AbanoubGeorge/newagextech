@@ -5,6 +5,7 @@ config({ path: ".env.local" });
 
 export default {
   ssr: false,
+  presets: [vercelPreset()],
   async prerender() {
     let slugs: string[] = [];
     try {
