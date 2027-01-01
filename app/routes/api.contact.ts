@@ -24,10 +24,10 @@ const schema = z.object({
 });
 
 export async function loader({ request }: { request: Request }) {
-  // Guard: prerender calls this with GET at build time —
-  // return 405 before touching Prisma/Resend so the build doesn't need a DB.
+  // Prerender calls this with GET at build time — return 200 so the build
+  // doesn't fail. Actual runtime GETs also get this harmless response.
   if (request.method !== "POST") {
-    return new Response("Method Not Allowed", { status: 405 });
+    return Response.json({ ok: true, note: "POST only" }, { status: 200 });
   }
 
   try {
