@@ -23,13 +23,7 @@ const schema = z.object({
   message: z.string().min(10).max(5000),
 });
 
-export async function loader({ request }: { request: Request }) {
-  // Prerender calls this with GET at build time — return 200 so the build
-  // doesn't fail. Actual runtime GETs also get this harmless response.
-  if (request.method !== "POST") {
-    return Response.json({ ok: true, note: "POST only" }, { status: 200 });
-  }
-
+export async function POST(request: Request) {
   try {
     const body = await request.json();
     const parsed = schema.safeParse(body);
@@ -45,9 +39,10 @@ export async function loader({ request }: { request: Request }) {
       data: parsed.data,
     });
 
+    // Send notification email — failure here must not break the form
     if (resend && process.env.CONTACT_TO && process.env.CONTACT_FROM) {
       try {
-        await resend.emails.send({
+        const { error } = await resend.emails.send({
           from: process.env.CONTACT_FROM,
           to: process.env.CONTACT_TO,
           replyTo: parsed.data.email,
@@ -63,6 +58,10 @@ export async function loader({ request }: { request: Request }) {
             parsed.data.message,
           ].join("\n"),
         });
+
+        if (error) {
+          console.error("Resend error:", error);
+        }
       } catch (emailError) {
         console.error("Email send failed:", emailError);
       }
@@ -73,4 +72,15 @@ export async function loader({ request }: { request: Request }) {
     console.error("Contact submission error:", error);
     return Response.json({ error: "Failed to save submission" }, { status: 500 });
   }
+}
+
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "https://newagextech.com",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
 }
