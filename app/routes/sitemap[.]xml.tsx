@@ -4,9 +4,8 @@ const BASE_URL = "https://newagextech.com";
 
 export async function loader() {
   const projects = await prisma.project.findMany({
-    where: { isPrivate: false },
-    select: { slug: true, updatedAt: true },
-  });
+  select: { slug: true, updatedAt: true },
+});
 
   const staticRoutes = ["/", "/work", "/services", "/about", "/decision-log", "/contact"];
 

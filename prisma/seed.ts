@@ -71,29 +71,6 @@ async function main() {
       order: 2,
     },
     {
-      slug: "radiology-platform",
-      title: "Multi-Site Radiology Platform",
-      tagline: "Three patient-facing properties for an ultrasound-focused radiology practice, sharing one integration backbone.",
-      status: "in-design",
-      isPrivate: true,
-      repoUrl: null,
-      liveUrl: null,
-      techStack: ["React.js", "Node.js", "SQL", "Square API", "Bi-Directional EHR", "Multi-Site Architecture", "Subscriptions"],
-      problem:
-        "One radiology practice needed three distinct patient-facing web properties — scheduling and payments, a boutique presence, and a results/records portal — each with its own job but sharing one integration backbone.",
-      constraints:
-        "Multi-site architecture, payment processing via Square, subscription/membership track, bi-directional EHR integration, and patient access to reports and chart data.",
-      architecture:
-        "Three frontends sharing a common API layer and integration service. The scheduling site handles bookings and Square-powered checkout; the boutique site is content-led with inquiry flows; the records portal exposes bi-directional EHR data and patient reports.",
-      hardestProblem:
-        "Designing a multi-site architecture where three properties share an integration backbone without coupling their release cycles — the shared service boundary had to be defined before any of the three sites could be built independently.",
-      results:
-        "In design phase. The architecture and service boundaries are defined; implementation has not started.",
-      whatIdDoDifferently:
-        "I would define the shared service contract (API schema, auth model) before starting any of the three frontends — the contract is the dependency, not the UI.",
-      order: 3,
-    },
-    {
       slug: "nonprofit-platform",
       title: "Nonprofit Community Platform",
       tagline: "A complete digital home for a nonprofit — dynamic theming, newsletter engine, messaging, and live calendar sync.",
@@ -114,7 +91,7 @@ async function main() {
         "Delivered. The platform is live with dynamic theming, newsletter, messaging, and live calendar sync.",
       whatIdDoDifferently:
         "I would model the calendar sync state (last-synced token, event mapping) before the first sync pass — the initial version duplicated a few events on re-sync.",
-      order: 4,
+      order: 3,
     },
     {
       slug: "newagextech",
@@ -137,7 +114,7 @@ async function main() {
         "Shipped. Static HTML for every public route, dynamic sitemap generated from the database, per-route meta and JSON-LD, and a build pipeline that runs prisma generate before react-router build.",
       whatIdDoDifferently:
         "I would add the debug logging for the prerender() query from the start — the try/catch hid the real error for several deploy cycles.",
-      order: 5,
+      order: 4,
     },
   ];
 
