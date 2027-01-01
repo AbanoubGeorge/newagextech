@@ -6,8 +6,9 @@
     { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "build/client" } }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/(.*)\\.data$", "dest": "/$1.data" },
-    { "src": "/((?!api/|work/|assets/).*)", "dest": "/index.html" }
-  ]
+  { "src": "/api/contact", "dest": "/api/contact.ts" },
+  { "src": "/api/projects", "dest": "/api/projects.ts" },
+  { "src": "/(.*)\\.data$", "dest": "/$1.data" },
+  { "src": "/((?!api/|work/|assets/).*)", "dest": "/index.html" }
+]
 }
