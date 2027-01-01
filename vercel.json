@@ -6,6 +6,7 @@
   ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/contact.ts" },
+    { "src": "/(.*)\\.data$", "dest": "/$1.data" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
