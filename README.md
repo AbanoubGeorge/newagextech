@@ -1,75 +1,128 @@
-# React + TypeScript + Vite
+# New A.G.E X Tech
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The business website for **New A.G.E Xclusive Tech, LLC** — a boutique software engineering practice building full-stack web applications, API integrations, and technical consulting.
 
-Currently, two official plugins are available:
+**Live:** [newagextech.com](https://newagextech.com)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer | Technology |
+|---|---|
+| Framework | React Router v7 (framework mode, `ssr: false` + `prerender`) |
+| UI | React 19, TypeScript, Tailwind CSS v4 |
+| Data | Prisma 7 + Prisma Postgres (Vercel Marketplace) |
+| Email | Resend (contact form notifications) |
+| Hosting | Vercel (static client + serverless functions) |
+| Validation | Zod |
 
-## Expanding the ESLint configuration
+## Architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This is a **statically prerendered React Router app with two serverless functions** for the contact form and project data.
+Browser
+├── Static HTML/JS/CSS from Vercel CDN (build/client)
+│ ├── /, /work, /services, /about, /decision-log, /contact
+│ └── /work/<slug> — case studies, prerendered from Prisma at build time
+│
+├── POST /api/contact → Vercel Function (api/contact.ts)
+│ ├── Zod validation
+│ ├── Prisma → ContactSubmission
+│ └── Resend → email notification
+│
+└── Prisma → Project list (clientLoader)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+text
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Key decisions
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**`ssr: false` + `prerender` instead of full SSR.** The site is a content-driven business site with no per-request server rendering needs. Prerendering every public route to static HTML gives the SEO benefits (crawlers see full content, per-route `meta()`, JSON-LD, dynamic sitemap) without paying for a Node server on every request.
 
-```
+**Dynamic `prerender()` reads slugs from Prisma at build time.** Case study routes (`/work/:slug`) are enumerated from the database during the build, so each project gets its own static HTML and `.data` file. Private projects are included in the prerender list but badged as "Private engagement" in the UI.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+**Contact form as a standalone Vercel Function, not a React Router route.** With `ssr: false`, React Router prohibits `action` exports (no runtime server to execute them). The contact handler lives at `api/contact.ts` as a Vercel Function, with an explicit `builds` + `routes` config in `vercel.json` to ensure it's deployed alongside the static client.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**Prisma Postgres via Vercel Marketplace.** Native Vercel integration, env vars auto-injected, billed through Vercel. Separate database from the dashboard project's Neon instance.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**`vercel.json` explicit API route mappings.** The React Router framework preset doesn't auto-discover a root-level `api/` folder. The explicit `builds` + `routes` config forces `api/contact.ts` and `api/projects.ts` to deploy as Node functions, while the catch-all excludes `api/`, `work/`, and `assets/` so prerendered routes and static assets are served from the filesystem.
 
-```
+## Project structure
+app/
+├── root.tsx # HTML shell, global meta, Header/Footer
+├── routes.ts # Route tree
+├── routes/
+│ ├── home.tsx # Hero, featured work, about, process, services, CTA
+│ ├── work.tsx # Project grid (loader + clientLoader)
+│ ├── work.$slug.tsx # Case study renderer
+│ ├── services.tsx # Service cards
+│ ├── about.tsx # About, stats, stack
+│ ├── decision-log.tsx # Technical decisions from Prisma
+│ ├── contact.tsx # Contact form → POST /api/contact
+│ ├── sitemap[.]xml.tsx # Dynamic sitemap from Prisma
+│ ├── robots[.]txt.tsx # robots.txt
+│ └── llms[.]txt.tsx # llms.txt for AI crawlers
+├── components/
+│ ├── Header.tsx
+│ ├── Footer.tsx
+│ ├── ParticleBackground.tsx
+│ ├── Reveal.tsx
+│ ├── MagneticButton.tsx
+│ ├── CursorGlow.tsx
+│ ├── ScrollProgress.tsx
+│ └── TechMarquee.tsx
+└── lib/
+├── db.server.ts # Prisma client (server-only)
+└── env.server.ts # dotenv loader for local dev
+
+api/
+├── contact.ts # POST /api/contact — Zod → Prisma → Resend
+
+prisma/
+├── schema.prisma # Project, CaseStudySection, DecisionLogEntry,
+│ # ContactSubmission, Service
+└── seed.ts # Projects, decision log, services
+
+text
+
+## Local development
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Set up environment variables
+cp .env.example .env.local
+# Fill in DATABASE_URL, DATABASE_URL_POOLED (from Prisma Postgres)
+# RESEND_API_KEY, CONTACT_TO, CONTACT_FROM (for contact form email)
+
+# 3. Generate Prisma client and run migrations
+npx prisma generate
+npx prisma migrate dev --name init
+
+# 4. Seed the database
+npx tsx prisma/seed.ts
+
+# 5. Start the dev server
+npm run dev
+The dev server runs at http://localhost:5173. The contact form's /api/contact endpoint works locally via vercel dev (which runs react-router dev plus the Vercel function emulator) — use vercel dev if you need to test the contact form locally.
+
+Build
+bash
+npm run build
+This runs prisma generate && react-router build, producing:
+
+build/client/ — static HTML, .data files, JS/CSS assets
+
+build/client/sitemap.xml, robots.txt, llms.txt — resource routes
+
+Deployment
+Deployed to Vercel. Environment variables required:
+
+Variable	Purpose
+DATABASE_URL	Direct Prisma Postgres connection (migrations)
+DATABASE_URL_POOLED	Pooled connection (runtime)
+RESEND_API_KEY	Resend API key for contact notifications
+CONTACT_TO	Destination email for contact submissions
+CONTACT_FROM	Verified sender address on newagextech.com
+License
+Private — © New A.G.E Xclusive Tech, LLC
