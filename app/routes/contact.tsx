@@ -43,40 +43,42 @@ export default function Contact() {
   const [error, setError] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setStatus("sending");
-    setError("");
+  e.preventDefault();
+  const form = e.currentTarget; // capture before await
 
-    const form = new FormData(e.currentTarget);
-    const payload = {
-      name: form.get("name"),
-      email: form.get("email"),
-      company: form.get("company") || null,
-      projectType: form.get("projectType") || null,
-      budget: form.get("budget") || null,
-      timeline: form.get("timeline") || null,
-      message: form.get("message"),
-    };
+  setStatus("sending");
+  setError("");
 
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+  const data = new FormData(form);
+  const payload = {
+    name: data.get("name"),
+    email: data.get("email"),
+    company: data.get("company") || null,
+    projectType: data.get("projectType") || null,
+    budget: data.get("budget") || null,
+    timeline: data.get("timeline") || null,
+    message: data.get("message"),
+  };
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Something went wrong");
-      }
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
-      setStatus("sent");
-      e.currentTarget.reset();
-    } catch (err) {
-      setStatus("error");
-      setError(err instanceof Error ? err.message : "Something went wrong");
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || "Something went wrong");
     }
+
+    form.reset();          // reset before unmount
+    setStatus("sent");
+  } catch (err) {
+    setStatus("error");
+    setError(err instanceof Error ? err.message : "Something went wrong");
   }
+}
 
   return (
     <main className="max-w-2xl mx-auto px-6 py-16">
