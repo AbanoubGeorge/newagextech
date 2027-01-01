@@ -68,3 +68,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "Failed to save submission" }, { status: 500 });
   }
 }
+
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "https://newagextech.com",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
+}
