@@ -1,9 +1,11 @@
-import type { Config } from "@react-router/dev/config";
+import { vercelPreset } from '@vercel/react-router/vite';
+import type { Config } from '@react-router/dev/config';
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
 export default {
   ssr: false,
+  presets: [vercelPreset()],
   async prerender() {
     let slugs: string[] = [];
     try {
