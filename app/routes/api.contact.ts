@@ -23,7 +23,13 @@ const schema = z.object({
   message: z.string().min(10).max(5000),
 });
 
-export async function POST(request: Request) {
+export async function loader({ request }: { request: Request }) {
+  // Guard: prerender calls this with GET at build time —
+  // return 405 before touching Prisma/Resend so the build doesn't need a DB.
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
+  }
+
   try {
     const body = await request.json();
     const parsed = schema.safeParse(body);
@@ -67,15 +73,4 @@ export async function POST(request: Request) {
     console.error("Contact submission error:", error);
     return Response.json({ error: "Failed to save submission" }, { status: 500 });
   }
-}
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "https://newagextech.com",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    },
-  });
 }

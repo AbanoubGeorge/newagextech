@@ -11,9 +11,9 @@ export default {
     try {
       const { prisma } = await import("./app/lib/db.server");
       const projects = await prisma.project.findMany({
-  select: { slug: true },
-});
-slugs = projects.map((p) => p.slug);
+        select: { slug: true },
+      });
+      slugs = projects.map((p) => p.slug);
     } catch {
       // DB not reachable at build time — fall back to no dynamic routes
     }
@@ -27,6 +27,7 @@ slugs = projects.map((p) => p.slug);
       "/sitemap.xml",
       "/robots.txt",
       "/llms.txt",
+      "/api/contact",
       ...slugs.map((s) => `/work/${s}`),
     ];
   },
